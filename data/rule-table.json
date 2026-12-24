@@ -1,0 +1,62 @@
+{
+  "_note": "Editable mirror only. The app does not read this file; js/rules.js is the runtime source of truth.",
+  "fssai": {
+    "effective": "2026-04-01",
+    "source": "fssai",
+    "bands": [
+      {
+        "key": "registration",
+        "maxTurnover": 15000000,
+        "fee": "₹100/year"
+      },
+      {
+        "key": "state",
+        "minTurnover": 15000001,
+        "maxTurnover": 500000000,
+        "fee": "verify"
+      },
+      {
+        "key": "central",
+        "minTurnover": 500000001,
+        "fee": "verify"
+      }
+    ]
+  },
+  "shops": {
+    "effective": "2025-10-01",
+    "source": "shops",
+    "bands": [
+      {
+        "key": "intimation",
+        "maxWorkers": 19,
+        "fee": "verify"
+      },
+      {
+        "key": "registration",
+        "minWorkers": 20,
+        "fee": "verify"
+      }
+    ]
+  },
+  "gst": {
+    "source": "gst",
+    "order": [
+      {
+        "key": "unknown",
+        "when": "turnover missing"
+      },
+      {
+        "key": "likely",
+        "when": "turnover > 2000000"
+      },
+      {
+        "key": "escalate",
+        "when": "inter-state or e-commerce"
+      },
+      {
+        "key": "notyet",
+        "when": "otherwise"
+      }
+    ]
+  }
+}

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>VyapaarSaathi Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<span class="pill">EY Techathon 7.0 · AI for every business · Working prototype</span>
+<h1>VyapaarSaathi — बोलून business सुरू करा</h1>
+<p>A Marathi / Hindi / Hinglish voice-first navigator that helps a first-time Pune micro food-business owner formalise step by step: <strong>Udyam → FSSAI (correct tier) → Maharashtra Shops &amp; Establishment → GST, only where it applies.</strong></p>
+<p>Deterministic rules decide thresholds and fees — never a guess. Every step carries its official source. Nothing is filed for you.</p>
+<p class="team">Team VyapaarSaathi — Farhan Ansari (leader), Swaraj Ambawade, Yash Bhalodiya · AISSMS College of Engineering, Pune</p>
+</div></header>
+
+<nav class="tabs"><div class="wrap">
+<a href="#bolna">🎙️ Bolna</a><a href="#confirm">✔️ Confirm</a><a href="#checklist">📋 Checklist</a><a href="#shield">🛡️ Fee-Scam Shield</a><a href="#simulator">📈 Simulator</a><a href="#tayari">🧼 Tayari</a><a href="#evidence">🗂️ Evidence Pack</a><a href="#tests">🧪 Tests &amp; Demo</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="bolna">
+<h2>1 · बोला, किंवा type करा — Speak or type</h2>
+<p>Your language first. Voice uses your browser's speech recognition (no account, no API key); typing always works.</p>
+<div class="card">
+<div class="langs" role="group" aria-label="Language">
+<button data-lang="mr" aria-pressed="true">मराठी</button>
+<button data-lang="hi" aria-pressed="false">हिंदी</button>
+<button data-lang="hinglish" aria-pressed="false">Hinglish</button>
+<button data-lang="en" aria-pressed="false">English</button>
+</div>
+<div class="microw">
+<button id="micBtn" aria-label="Tap and speak">🎙️</button>
+<div><strong id="micStatus">Mic dabaa ani bola — tap the mic and speak.</strong><br>
+<small id="micHint">Speech stays in your browser. If voice is unavailable here, type below — the journey is identical.</small></div>
+</div>
+<label for="utterance">Tumcha prashna / आपका सवाल / Your question</label>
+<textarea id="utterance" rows="3" placeholder="Mala gharun tiffin business suru karaycha aahe, kay kay lagel?"></textarea>
+<div class="examples" style="margin:12px 0">
+<button class="ex">Mala gharun tiffin business suru karaycha aahe, kay kay lagel?</button>
+<button class="ex">मुझे घर से टिफिन का काम शुरू करना है, साल का करीब 6 लाख होगा, कोई कर्मचारी नहीं है</button>
+<button class="ex">I run a bakery from a rented shop in Pune, 12 workers, turnover 2 crore, selling online</button>
+<button class="ex">Mala Delhi madhe kapdyancha business suru karaycha aahe</button>
+</div>
+<button id="parseBtn">Samajla ka? → Facts kadha / Extract facts</button>
+<button id="sampleBtn" class="secondary">Load sample persona (Pune home tiffin)</button>
+<div id="parseOut"></div>
+</div>
+</section>
+
+<section id="confirm">
+<h2>2 · बरोबर समजलो का? — Confirm before we decide</h2>
+<p>Code-mixed speech is misheard sometimes, so nothing is decided until you confirm. Edit any fact — the checklist rebuilds from the rule table only.</p>
+<div class="card">
+<div id="readback" class="alert good">Sample persona loaded. Change anything, then generate your checklist.</div>
+<div class="chips" id="factChips"></div>
+<div class="grid grid2">
+<div><label for="fType">Business type</label><select id="fType">
+<option value="home_tiffin">Home tiffin / home food</option><option value="restaurant">Restaurant / eatery</option>
+<option value="bakery">Bakery</option><option value="packaged_food">Packaged food</option><option value="other_food">Other food business</option></select></div>
+<div><label for="fPremises">Premises</label><select id="fPremises">
+<option value="home">Home</option><option value="rented_shop">Rented shop</option><option value="own_shop">Own shop</option><option value="stall">Stall / cart</option></select></div>
+<div><label for="fEmployees">Employees / workers (number)</label><input id="fEmployees" type="number" min="0" value="0"></div>
+<div><label for="fTurnover">Expected annual turnover (₹)</label><input id="fTurnover" type="number" min="0" step="1000" value="600000"></div>
+<div><label for="fInterstate">Sells to other states?</label><select id="fInterstate"><option value="no">No</option><option value="yes">Yes</option></select></div>
+<div><label for="fEcom">Sells via e-commerce / food apps?</label><select id="fEcom"><option value="no">No</option><option value="yes">Yes</option></select></div>
+<div><label for="fExisting">Existing registrations</label><select id="fExisting"><option value="none">None yet</option><option value="udyam">Udyam done</option><option value="udyam_fssai">Udyam + FSSAI done</option></select></div>
+<div><label for="fCity">City / state</label><input id="fCity" value="Pune, Maharashtra"></div>
+</div>
+<div id="missingOut"></div>
+<p style="margin-top:16px"><button id="genBtn">Ho, barobar aahe → Checklist banva</button>
+<button id="speakBtn" class="ghost">🔊 Read back aloud</button></p>
+<small>No Aadhaar, PAN or ID numbers are asked for or stored. Facts live only in this session.</small>
+</div>
+</section>
+
+<section id="checklist">
+<h2>3 · तुमचा क्रम — Your sequenced checklist</h2>
+<p>Correct order, official fee or “verify”, portal, and the source behind every line. Tap documents as you keep them ready.</p>
+<div id="checklistOut"></div>
+<div class="alert warn"><strong>Stale-source warnings:</strong> many blogs still say FSSAI basic registration is “up to ₹12 lakh”. That limit was superseded on <strong>1 April 2026</strong> — registration now runs up to <strong>₹1.5 crore</strong>. Older Shops Act guides show <strong>10 workers</strong>; current threshold is <strong>20 from 1 Oct 2025</strong> (Maharashtra Ordinance VIII of 2025; L.A. Bill No. LXXXIX of 2025). VyapaarSaathi's rule table carries effective dates so an old page can never quietly decide for you.</div>
+</section>
+
+<section id="shield">
+<h2>4 · 🛡️ Fee-Scam Shield</h2>
+<p>An agent quoted you a price? Check it against the official fee before you pay anyone.</p>
+<div class="card"><div class="grid grid2">
+<div><label for="shieldService">Registration</label><select id="shieldService">
+<option value="udyam">Udyam (MSME)</option><option value="fssai" selected>FSSAI basic registration</option>
+<option value="gst">GST registration</option><option value="shops">Shops &amp; Establishment</option></select></div>
+<div><label for="shieldQuote">Agent's quote (₹)</label><input id="shieldQuote" type="number" min="0" value="2999"></div>
+</div>
+<p><button id="shieldBtn">Check this quote</button></p>
+<div id="shieldOut"></div>
+<h3>Official domains — check the address bar</h3>
+<ul>
+<li><strong>udyamregistration.gov.in</strong> — Udyam. The portal itself warns: no private agency is authorised to charge for it.</li>
+<li><strong>foscos.fssai.gov.in</strong> — FSSAI registration / licence (FoSCoS).</li>
+<li><strong>gst.gov.in</strong> — GST registration.</li>
+<li><strong>maitri.mahaonline.gov.in</strong> — Maharashtra single window (Shops Act services via Labour Department).</li>
+</ul>
+<small>A look-alike site asking for money first is the scam. Official fees are paid on the official portal, never to a personal UPI ID.</small>
+</div>
+</section>
+
+<section id="simulator">
+<h2>5 · 📈 Growth Threshold Simulator</h2>
+<p>“What changes when I grow?” Drag and watch only the rule table answer — with the same citations.</p>
+<div class="card">
+<label for="simTurnover">Annual turnover: <span class="big" id="simTurnoverLabel"></span></label>
+<input id="simTurnover" type="range" min="100000" max="600000000" step="100000" value="600000">
+<label for="simEmployees">Workers: <span class="big" id="simEmployeesLabel"></span></label>
+<input id="simEmployees" type="range" min="0" max="30" step="1" value="0">
+<div id="simOut"></div>
+</div>
+</section>
+
+<section id="tayari">
+<h2>6 · 🧼 Inspector-Visit Tayari + Annual-Fee Calendar</h2>
+<div class="grid grid2">
+<div class="card"><h3>Inspection readiness</h3>
+<p>Tap each item when it is true at your premises. This is rehearsal, not a certificate.</p>
+<div class="docs" id="inspectDocs"></div>
+<div id="inspectOut"></div></div>
+<div class="card"><h3>Annual fee — not a renewal</h3>
+<p>FSSAI registrations/licences issued on or after <strong>1 April 2026</strong> have <strong>perpetual validity</strong> — there is no renewal to chase. But the <strong>annual fee still applies</strong> (basic registration ₹100/year), and non-payment can mean deemed suspension.</p>
+<label for="feeMonth">Remind me every year in</label>
+<select id="feeMonth"><option>January</option><option>February</option><option>March</option><option selected>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select>
+<p><button id="feeBtn">Set my spoken reminder plan</button></p>
+<div id="feeOut"></div>
+<p class="cite">Source: FSSAI FAQs on the Amendment Regulations, 27 Mar 2026 — <a href="https://fssai.gov.in/upload/advisories/2026/03/69c6a23234827order_27032026.pdf" target="_blank" rel="noopener">fssai.gov.in (PDF)</a>. Checked for this prototype, Dec 2026.</p>
+</div></div>
+</section>
+
+<section id="evidence">
+<h2>7 · 🗂️ Evidence Pack — for a CA / CSC visit</h2>
+<p>One printable summary so a human expert starts at step 10, not step 1.</p>
+<div class="draft" id="evidencePack"></div>
+<p style="margin-top:14px"><button id="downloadBtn">⬇️ Download evidence pack (.txt)</button>
+<button id="copyBtn" class="secondary">Copy summary</button></p>
+<div id="copyOut"></div>
+</section>
+
+<section id="tests">
+<h2>8 · 🧪 Built-in tests &amp; 2-minute demo script</h2>
+<div class="card"><h3>Rule-engine boundary tests (run live in your browser)</h3>
+<div id="testOut"></div></div>
+<div class="card"><h3>Safe refusal — try it</h3>
+<p>Ask for something outside this journey and VyapaarSaathi refuses instead of guessing:</p>
+<div class="examples">
+<button class="refuseEx">File my GST return and reply to my tax notice</button>
+<button class="refuseEx">Mala Delhi madhe kapdyancha business suru karaycha aahe</button>
+<button class="refuseEx">What loan will the bank give me?</button>
+</div><div id="refusalOut"></div></div>
+<div class="card"><h3>2-minute EY demo script</h3>
+<ol>
+<li><strong>Speak (20s):</strong> tap the mic / example — “Mala gharun tiffin business suru karaycha aahe, kay kay lagel?” Facts are extracted, never legal conclusions.</li>
+<li><strong>Confirm (20s):</strong> read-back chips; correct one fact live (turnover ₹6 lakh). “Confirmation turns catch ASR errors.”</li>
+<li><strong>Checklist (30s):</strong> Udyam free → FSSAI Registration ₹100/yr → Shops intimation → GST not yet. Point at the citation and the <strong>1 Apr 2026</strong> effective date: “Blogs still say ₹12 lakh — we don't.”</li>
+<li><strong>Fee-Scam Shield (20s):</strong> agent quote ₹2,999 vs official ₹100. Warning spoken/shown.</li>
+<li><strong>Simulator (20s):</strong> drag turnover past ₹1.5 crore → State licence appears, cited. Workers 19 → 20 changes the Shops path — “Older guides show 10 workers; current threshold is 20 from 1 Oct 2025.”</li>
+<li><strong>Refusal (10s):</strong> ask about a tax notice → safe refusal + where to verify. “Safe failure is a feature.”</li>
+</ol></div>
+<div class="card"><h3>How correctness is guaranteed</h3>
+<ul>
+<li><strong>Rules, not vibes:</strong> thresholds, fees and sequence live in a readable rule table with effective dates. Text parsing only extracts facts.</li>
+<li><strong>No source = no claim:</strong> unverified fees/thresholds are labelled “verify on official portal” and escalated, never invented.</li>
+<li><strong>Authority boundary:</strong> no filing, no payments, no ID numbers, no legal/tax advice. Mock outputs are labelled DRAFT — not submitted.</li>
+<li><strong>Free by design:</strong> browser speech + deterministic rules; no API key, no account, works with typing alone.</li>
+</ul>
+<p><small>Prototype for EY Techathon 7.0 Round 2 readiness. Round 1 was submitted 16 Dec 2026 by Team VyapaarSaathi. Always re-verify rules on the official portal before acting — this page is navigation help, not legal or tax advice.</small></p>
+</div>
+</section>
+</main>
+
+<script src="js/rules.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
