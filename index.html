@@ -66,8 +66,8 @@
 <option value="bakery">Bakery</option><option value="packaged_food">Packaged food</option><option value="other_food">Other food business</option></select></div>
 <div><label for="fPremises">Premises</label><select id="fPremises">
 <option value="home">Home</option><option value="rented_shop">Rented shop</option><option value="own_shop">Own shop</option><option value="stall">Stall / cart</option></select></div>
-<div><label for="fEmployees">Employees / workers (number)</label><input id="fEmployees" type="number" min="0" value="0"></div>
-<div><label for="fTurnover">Expected annual turnover (₹)</label><input id="fTurnover" type="number" min="0" step="1000" value="600000"></div>
+<div><label for="fEmployees">Employees / workers (number)</label><input id="fEmployees" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="0"></div>
+<div><label for="fTurnover">Expected annual turnover (₹)</label><input id="fTurnover" type="text" inputmode="numeric" pattern="[0-9,]*" autocomplete="off" value="600000"></div>
 <div><label for="fInterstate">Sells to other states?</label><select id="fInterstate"><option value="no">No</option><option value="yes">Yes</option></select></div>
 <div><label for="fEcom">Sells via e-commerce / food apps?</label><select id="fEcom"><option value="no">No</option><option value="yes">Yes</option></select></div>
 <div><label for="fExisting">Existing registrations</label><select id="fExisting"><option value="none">None yet</option><option value="udyam">Udyam done</option><option value="udyam_fssai">Udyam + FSSAI done</option></select></div>
@@ -94,7 +94,7 @@
 <div><label for="shieldService">Registration</label><select id="shieldService">
 <option value="udyam">Udyam (MSME)</option><option value="fssai" selected>FSSAI basic registration</option>
 <option value="gst">GST registration</option><option value="shops">Shops &amp; Establishment</option></select></div>
-<div><label for="shieldQuote">Agent's quote (₹)</label><input id="shieldQuote" type="number" min="0" value="2999"></div>
+<div><label for="shieldQuote">Agent's quote (₹)</label><input id="shieldQuote" type="text" inputmode="numeric" pattern="[0-9,]*" autocomplete="off" value="2999"></div>
 </div>
 <p><button id="shieldBtn">Check this quote</button></p>
 <div id="shieldOut"></div>
@@ -111,12 +111,21 @@
 
 <section id="simulator">
 <h2>5 · 📈 Growth Threshold Simulator</h2>
-<p>“What changes when I grow?” Drag and watch only the rule table answer — with the same citations.</p>
+<p>“What changes when I grow?” Drag and watch only the rule table answer — with the same citations. The simulator starts from your confirmed/sample facts, then works as an independent what-if.</p>
 <div class="card">
 <label for="simTurnover">Annual turnover: <span class="big" id="simTurnoverLabel"></span></label>
 <input id="simTurnover" type="range" min="100000" max="600000000" step="100000" value="600000">
 <label for="simEmployees">Workers: <span class="big" id="simEmployeesLabel"></span></label>
 <input id="simEmployees" type="range" min="0" max="30" step="1" value="0">
+<div class="examples sim-presets" aria-label="Turnover presets">
+<button type="button" data-sim-turnover="600000">₹6 lakh</button>
+<button type="button" data-sim-turnover="2000000">₹20 lakh</button>
+<button type="button" data-sim-turnover="15000000">₹1.5 crore</button>
+<button type="button" data-sim-turnover="15000001">₹1.5 crore + ₹1</button>
+<button type="button" data-sim-turnover="20000000">₹2 crore</button>
+<button type="button" data-sim-turnover="500000000">₹50 crore</button>
+<button type="button" data-sim-turnover="600000000">₹60 crore</button>
+</div>
 <div id="simOut"></div>
 </div>
 </section>

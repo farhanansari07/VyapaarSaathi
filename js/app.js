@@ -1,11 +1,13 @@
 /* UI wiring. Load after rules.js and parser.js. */
 var LANG={mr:"mr-IN",hi:"hi-IN",hinglish:"hi-IN",en:"en-IN"};
 var curLang="mr";
+function cleanNumber(v){var n=String(v||"").replace(/[^0-9]/g,"");return n===""?null:parseFloat(n);}
 function facts(){
- var t=document.getElementById("fTurnover").value;
+ var t=cleanNumber(document.getElementById("fTurnover").value);
+ var e=cleanNumber(document.getElementById("fEmployees").value);
  return{type:document.getElementById("fType").value,premises:document.getElementById("fPremises").value,
- employees:parseInt(document.getElementById("fEmployees").value,10),
- turnover:t===""?null:parseFloat(t),
+ employees:e===null?NaN:parseInt(e,10),
+ turnover:t,
  interstate:document.getElementById("fInterstate").value==="yes",
  ecom:document.getElementById("fEcom").value==="yes",
  existing:document.getElementById("fExisting").value,
@@ -106,7 +108,7 @@ document.getElementById("parseBtn").onclick=function(){
  if(!text){document.getElementById("parseOut").innerHTML='<div class="alert warn">Aadhi bola kinva type kara — speak or type first, or load the sample persona.</div>';return;}
  var p=parseUtterance(text);
  if(p.refusal){document.getElementById("parseOut").innerHTML='<div class="alert bad"><strong>Safe refusal:</strong> '+p.refusal+"</div>";return;}
- CONFIRMED=false;applyParsed(p);lockChecklist();
+ CONFIRMED=false;applyParsed(p);syncSimFromFacts();lockChecklist();
  document.getElementById("parseOut").innerHTML='<div class="alert good">Facts kadhle — extracted below in step 2. <strong>Confirm or correct them</strong> before any checklist is made. <a href="#confirm">Go to confirm ↓</a></div>';
 };
 document.querySelectorAll(".ex").forEach(function(b){b.onclick=function(){document.getElementById("utterance").value=b.textContent;document.getElementById("parseBtn").click();};});
@@ -116,7 +118,7 @@ document.getElementById("sampleBtn").onclick=function(){
  document.getElementById("fEmployees").value=0;document.getElementById("fTurnover").value=600000;
  document.getElementById("fInterstate").value="no";document.getElementById("fEcom").value="no";
  document.getElementById("fExisting").value="none";document.getElementById("fCity").value="Pune, Maharashtra";
- CONFIRMED=false;renderChips();lockChecklist("Sample persona is an unconfirmed example — confirm it in step 2 to unlock the checklist.");
+ CONFIRMED=false;renderChips();syncSimFromFacts();lockChecklist("Sample persona is an unconfirmed example — confirm it in step 2 to unlock the checklist.");
  document.getElementById("parseOut").innerHTML='<div class="alert good">Sample persona loaded (unconfirmed example): Pune home tiffin, 0 workers, ₹6,00,000 turnover. Confirm in step 2, checklist in step 3.</div>';
 };
 document.querySelectorAll(".langs button").forEach(function(b){b.onclick=function(){
@@ -145,13 +147,13 @@ document.getElementById("speakBtn").onclick=function(){
  document.getElementById(id).addEventListener("input",h);
  document.getElementById(id).addEventListener("change",h);
 });
-document.getElementById("genBtn").onclick=function(){CONFIRMED=true;buildChecklist();document.getElementById("checklist").scrollIntoView({behavior:"smooth"});};
+document.getElementById("genBtn").onclick=function(){if(document.activeElement)document.activeElement.blur();CONFIRMED=true;buildChecklist();syncSimFromFacts();document.getElementById("checklist").scrollIntoView({behavior:"smooth"});};
 /* shield */
 document.getElementById("shieldBtn").onclick=function(){
  var s=OFFICIAL[document.getElementById("shieldService").value];
- var q=parseFloat(document.getElementById("shieldQuote").value);
+ var q=cleanNumber(document.getElementById("shieldQuote").value);
  var out=document.getElementById("shieldOut");
- if(isNaN(q)){out.innerHTML='<div class="alert warn">Agent cha quote taka — enter the quote first.</div>';return;}
+ if(q===null||isNaN(q)){out.innerHTML='<div class="alert warn">Agent cha quote taka — enter the quote first.</div>';return;}
  if(s.fee===null){out.innerHTML='<div class="alert warn"><strong>Verify first:</strong> '+s.note+' Quote entered: '+inr(q)+'. Pay only on the official portal, never to a personal account.</div>';return;}
  if(q<=s.fee){out.innerHTML='<div class="alert good"><strong>Thik aahe:</strong> official fee for '+s.label+' is '+inr(s.fee)+(s.fee===100?"/year":"")+'. '+s.note+'</div>';return;}
  out.innerHTML='<div class="alert bad"><strong>⚠️ Thamba! Inflated quote.</strong> Official fee for '+s.label+' is <strong>'+inr(s.fee)+(s.fee===100?"/year":"")+'</strong> — the agent quoted '+inr(q)+', which is <strong>'+inr(q-s.fee)+' extra</strong>. '+s.note+' Do it yourself on the official portal or take the Evidence Pack to a CSC.</div>';
@@ -170,6 +172,13 @@ function renderSim(){
  '<div class="alert '+(gst.key==="notyet"?"good":"warn")+'"><strong>GST:</strong><br>'+gst.label+'</div></div>'+
  '<p><small>Boundaries: ₹1.5 crore = Registration · ₹1.5 crore + ₹1 = State · above ₹50 crore = Central (FSSAI, effective 1 Apr 2026). Workers 19 → intimation, 20 → registration (older guides show 10 workers; current threshold is 20 from 1 Oct 2025 — Ordinance VIII of 2025 / L.A. Bill No. LXXXIX of 2025; verify form/fee on MAITRI). GST services threshold ₹20 lakh — verify classification.</small></p>';
 }
+function syncSimFromFacts(){
+ var f=facts();
+ if(f.turnover!==null&&!isNaN(f.turnover))document.getElementById("simTurnover").value=Math.max(100000,Math.min(600000000,f.turnover));
+ if(!isNaN(f.employees))document.getElementById("simEmployees").value=Math.max(0,Math.min(30,f.employees));
+ renderSim();
+}
+document.querySelectorAll("[data-sim-turnover]").forEach(function(b){b.onclick=function(){document.getElementById("simTurnover").value=b.dataset.simTurnover;renderSim();};});
 document.getElementById("simTurnover").addEventListener("input",renderSim);
 document.getElementById("simEmployees").addEventListener("input",renderSim);
 /* inspector */
@@ -226,4 +235,4 @@ function runTests(){
  document.getElementById("testOut").innerHTML="<p><strong>"+passed+" / "+cases.length+" passing</strong> — run against the same rule functions the checklist uses.</p><table>"+
  cases.map(function(c){return "<tr><td>"+c[0]+"</td><td class='pass'>"+(c[1]?"✓ PASS":"✗ FAIL")+"</td></tr>";}).join("")+"</table>";
 }
-runTests();renderSim();renderChips();lockChecklist("Sample persona below is an unconfirmed example — confirm in step 2 to unlock.");
+runTests();renderChips();syncSimFromFacts();lockChecklist("Sample persona below is an unconfirmed example — confirm in step 2 to unlock.");
